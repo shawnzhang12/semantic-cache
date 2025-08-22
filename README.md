@@ -1,6 +1,7 @@
 # Semantic Cache (Toy Demo)
 
-⚠️ **Disclaimer:** Feel free to just ignore. I hacked this together for fun in a day to get a sense of semantic caching. My background likely doesn't line up with current LLM focused roles.
+⚠️ **Disclaimer:** Feel free to just ignore. 
+I hacked this together for fun in a day to get a sense of semantic caching. My background likely doesn't line up with what you're looking for.
 ---
 
 ## Run it
