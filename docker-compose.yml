@@ -1,0 +1,146 @@
+version: "3.9"
+
+x-env-common: &env_common
+  TZ: America/Toronto
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    environment:
+      <<: *env_common
+      APP_ENV: dev
+      # upstreams
+      REDIS_URL: ${REDIS_URL}
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      # LLM + embeddings
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      LOCAL_EMBED_DIM: ${LOCAL_EMBED_DIM:-384}
+      SENTENCE_TRANSFORMERS_HOME: /models
+
+      # Semantic tuning
+      TOP_K: ${TOP_K:-8}
+      SIMILARITY_THRESHOLD: ${SIMILARITY_THRESHOLD:-0.86}
+      CROSSENCODER_ENABLE: ${CROSSENCODER_ENABLE:-true}
+      CROSSENCODER_MODEL: ${CROSSENCODER_MODEL:-cross-encoder/ms-marco-MiniLM-L-6-v2}
+      CROSSENCODER_ACCEPT: ${CROSSENCODER_ACCEPT:-0.68}
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      
+    ports: ["3000:3000"]
+    depends_on: [postgres, redis]
+    networks: [main]
+    volumes: [api_models:/models]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["6379:6379"]
+    networks: [main]
+
+  redis_exporter:
+    profiles: ["monitoring"]
+    image: oliver006/redis_exporter:latest
+    environment:
+      <<: *env_common
+      REDIS_ADDR: redis:6379
+    ports: ["9121:9121"]
+    depends_on: [redis]
+    networks: [main]
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      <<: *env_common
+      POSTGRES_USER: semantic
+      POSTGRES_PASSWORD: semantic
+      POSTGRES_DB: semantic_cache
+    ports: ["5432:5432"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./seed/init.sql:/docker-entrypoint-initdb.d/000_init.sql:ro
+    networks: [main]
+
+  postgres_exporter: 
+    profiles: ["monitoring"]
+    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    environment:
+      <<: *env_common
+      DATA_SOURCE_NAME: "postgresql://semantic:semantic@postgres:5432/semantic_cache?sslmode=disable"
+    ports: ["9187:9187"]
+    depends_on: [postgres]
+    networks: [main]
+
+  seed:
+    build:
+      context: ./seed
+    environment:
+      <<: *env_common
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: semantic_cache
+      PGUSER: semantic
+      PGPASSWORD: semantic
+      EMBED_DIM: "384"
+      ROWS: "50"
+    depends_on: [postgres]
+    networks: [main]
+    restart: "no"
+
+  cadvisor: 
+    profiles: ["monitoring"]
+    image: gcr.io/cadvisor/cadvisor:v0.47.2
+    privileged: true
+    ports: ["8080:8080"]
+    networks: [main]
+
+  node_exporter:
+    profiles: ["monitoring"]
+    image: prom/node-exporter:latest
+    pid: "host"
+    ports: ["9100:9100"]
+    networks: [main]
+
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v2.53.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    
+    ports: ["9090:9090"]
+    depends_on: [api, redis_exporter, postgres_exporter, node_exporter, cadvisor]
+    networks: [main]
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:11.1.4
+    environment:
+      <<: *env_common
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports: ["3001:3000"]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus]
+    networks: [main]
+
+volumes:
+  pg_data:
+  api_models:
+
+networks:
+  main:
+    driver: bridge

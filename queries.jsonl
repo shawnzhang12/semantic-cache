@@ -1,0 +1,30 @@
+{"id":"q1","tag":"SEED_FRANCE","query":"What is the capital of France?"}
+{"id":"q2","tag":"EXACT_DUP_FRANCE","query":"What is the capital of France?"}
+{"id":"q3","tag":"PARA_FRANCE","query":"Which city is the capital of France?"}
+{"id":"q4","tag":"PARA_FRANCE","query":"Name France's capital."}
+{"id":"q5","tag":"XLANG_FRANCE_ES","query":"¿Cuál es la capital de Francia?"}
+{"id":"q6","tag":"XLANG_FRANCE_FR","query":"Quelle est la capitale de la France ?"}
+{"id":"q7","tag":"VARIANT_FRANCE","query":"WHAT is the Capital of france?"}
+{"id":"q8","tag":"VARIANT_FRANCE","query":"What   is the capital of France ?"}
+{"id":"q9","tag":"SEED_UNRELATED","query":"What's the tallest mountain in Africa?"}
+{"id":"q10","tag":"EXACT_DUP_UNRELATED","query":"What's the tallest mountain in Africa?"}
+{"id":"q11","tag":"SEED_MATH","query":"What is 2+2?"}
+{"id":"q12","tag":"EXACT_DUP_MATH","query":"What is 2+2?"}
+{"id":"q13","tag":"PARA_MATH","query":"What's two plus two?"}
+{"id":"q14","tag":"NEGATIVE_CONTROL","query":"What is the capital of Germany?"}
+{"id":"q15","tag":"NEGATIVE_CONTROL","query":"Who wrote The Odyssey?"}
+{"id":"q16","tag":"PARA_FRANCE_LATE","query":"France's main capital city is?"}
+{"id":"q17","tag":"SEED_WEATHER_TORONTO_TODAY","query":"What's the weather in Toronto today?"}
+{"id":"q18","tag":"EXACT_DUP_WEATHER_TORONTO","query":"What's the weather in Toronto today?"}
+{"id":"q19","tag":"PARA_WEATHER_TORONTO_NOW","query":"Current weather in Toronto now"}
+{"id":"q20","tag":"SEED_SCORES_NBA_LATEST","query":"Tell me the latest NBA score"}
+{"id":"q21","tag":"PARA_SCORES_NBA_CURRENT","query":"Current NBA scores"}
+{"id":"q22","tag":"SEED_CRYPTO_PRICE_BTC_NOW","query":"What's the current price of Bitcoin now?"}
+{"id":"q23","tag":"EXACT_DUP_CRYPTO_PRICE_BTC","query":"What's the current price of Bitcoin now?"}
+{"id":"q24","tag":"SEED_FX_USD_CAD_LATEST","query":"Latest USD to CAD exchange rate"}
+{"id":"q25","tag":"PARA_FX_USD_CAD_CURRENT","query":"What's the current USD/CAD rate now?"}
+{"id":"q26","tag":"SEED_NEWS_APPLE_BREAKING","query":"Breaking news about Apple"}
+{"id":"q27","tag":"PARA_NEWS_APPLE_LATEST","query":"Latest news on Apple"}
+{"id":"q28","tag":"SEED_STOCK_NVDA_NOW","query":"What is the price of NVIDIA stock right now?"}
+{"id":"q29","tag":"EXACT_DUP_STOCK_NVDA","query":"What is the price of NVIDIA stock right now?"}
+{"id":"q30","tag":"PARA_STOCK_NVDA_CURRENT","query":"Current NVDA stock price"}
