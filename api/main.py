@@ -190,8 +190,10 @@ def classify_intent(norm: str) -> str:
     time_sensitive_keywords = ["today","now","price","weather","score","breaking","current","latest"]
     return "time_sensitive" if any(x in norm for x in time_sensitive_keywords) else "evergreen"
 
+TS_TTL = int(os.getenv("TTL_TS_SECONDS", str(3600)))           # default 1h
+EG_TTL = int(os.getenv("TTL_EVERGREEN_SECONDS", str(7*24*3600)))  # default 7d
 def ttl_for_class(clazz: str) -> int:
-    return 3600 if clazz == "time_sensitive" else 7 * 24 * 3600
+    return TS_TTL if clazz == "time_sensitive" else EG_TTL
 
 def cache_key(canonical_prompt: str, model_ver: str = "router-v1", clazz: str = "evergreen") -> str:
     h = hashlib.sha1(canonical_prompt.encode("utf-8")).hexdigest()[:20]
@@ -559,6 +561,8 @@ def handle_query(payload: QueryRequest) -> QueryResponse:
                     "source": "cache",
                     "cache_type": "exact",
                     "intent_class": intent_class,
+                    "similarity": 1.0,            # exact canonical hit
+                    "original_prompt": canonical,  # or norm_prompt
                     "response_time_ms": round((time.time() - start_time) * 1000, 2),
                 },
             )
